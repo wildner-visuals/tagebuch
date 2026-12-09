@@ -84,3 +84,7 @@ h2 { font: 700 .8rem system-ui, -apple-system, sans-serif; text-transform: upper
 .karte { padding: 16px; margin-top: 10px; display: grid; gap: 4px; }
 .karte .btn:first-of-type { margin-top: 8px; }
 .card.leer { padding: 28px 18px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+/* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
+:focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
