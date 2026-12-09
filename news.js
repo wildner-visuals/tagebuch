@@ -1,12 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-11-28-start';
-  const TITLE = 'Willkommen im Tagebuch';
+  const NEWS_ID = '2026-12-09-rueckblick';
+  const TITLE = 'Neu im Tagebuch';
   const NEWS = [
-    ['Schreiben:', 'Unten auf „Schreiben“ startest du einen Eintrag. Ein Entwurf bleibt erhalten, auch wenn du die App zwischendurch schließt.'],
-    ['Zusammenfassung:', 'Unter „Einträge“ gibt es die Druckansicht. Wähle einen Zeitraum und drucke oder speichere als PDF.'],
-    ['Sicher:', 'Alles bleibt auf diesem Gerät. Unter „Einstellungen“ kannst du eine Sicherung speichern und wieder laden.'],
+    ['An diesem Tag:', 'Oben in der Liste siehst du, was du am gleichen Datum in früheren Jahren geschrieben hast.'],
+    ['Schreib-Serie:', 'Die Liste zeigt, wie viele Tage in Folge du schon etwas geschrieben hast.'],
   ];
   const KEY = 'tagebuch.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

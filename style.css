@@ -53,6 +53,9 @@ h2 { font: 700 .8rem system-ui, -apple-system, sans-serif; text-transform: upper
 .tabs button[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
 
 .leer { text-align: center; padding: 34px 16px; color: var(--muted); }
+.rueckblick { margin-top: 14px; }
+.rueck-zeile { display: block; width: 100%; text-align: left; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; border-top: 1px solid var(--line, rgba(0,0,0,.08)); }
+.rueck-zeile span { color: var(--muted); margin-right: 6px; }
 .suche { margin-top: 14px; }
 
 .overlay { position: fixed; inset: 0; z-index: 15; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }

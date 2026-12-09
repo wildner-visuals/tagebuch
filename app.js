@@ -63,9 +63,34 @@
       </button>`).join('');
   };
 
+  // Schreib-Serie: Tage hintereinander mit mindestens einem Eintrag (heute oder gestern als Start)
+  const tagIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const schreibSerie = () => {
+    const tage = new Set(data.entries.map((e) => e.date));
+    const d = new Date();
+    if (!tage.has(tagIso(d))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (tage.has(tagIso(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  };
+  // „An diesem Tag“: Einträge vom gleichen Datum in früheren Jahren
+  const anDiesemTag = () => {
+    const heute = L.today();
+    return data.entries.filter((e) => e.date.slice(5) === heute.slice(5) && e.date < heute)
+      .sort((a, b) => (a.date < b.date ? 1 : -1));
+  };
+  const rueckblickHtml = () => {
+    const alt = anDiesemTag();
+    if (!alt.length || search) return '';
+    return `<div class="card rueckblick"><div class="kopf"><span>An diesem Tag</span><span>${alt.length} ${alt.length === 1 ? 'Eintrag' : 'Einträge'}</span></div>
+      ${alt.slice(0, 2).map((e) => `<button type="button" class="rueck-zeile" data-act="zeige" data-id="${esc(e.id)}">
+        <span>${esc(new Date(e.date + 'T12:00:00').getFullYear())}</span> <b>${e.title ? esc(e.title) : '<span class="muted">(ohne Titel)</span>'}</b></button>`).join('')}</div>`;
+  };
+
   const pageList = () => `
     <h1>Tagebuch</h1>
-    <p class="sub">${anzahlText(data.entries.length) || 'Dein Tagebuch ist noch leer'}</p>
+    <p class="sub">${[anzahlText(data.entries.length) || 'Dein Tagebuch ist noch leer', schreibSerie() > 1 ? `${schreibSerie()} Tage in Folge geschrieben` : ''].filter(Boolean).join(' · ')}</p>
+    ${rueckblickHtml()}
     <div class="suche"><input type="search" id="suche" placeholder="Einträge durchsuchen" value="${esc(search)}" aria-label="Einträge durchsuchen"></div>
     <button type="button" class="btn ghost" data-act="tab" data-to="print">Zusammenfassung drucken</button>
     <div class="liste" id="liste">${listeHtml()}</div>`;
