@@ -1,11 +1,12 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-09-rueckblick';
+  const NEWS_ID = '2026-12-10-feinschliff';
   const TITLE = 'Neu im Tagebuch';
   const NEWS = [
-    ['An diesem Tag:', 'Oben in der Liste siehst du, was du am gleichen Datum in früheren Jahren geschrieben hast.'],
-    ['Schreib-Serie:', 'Die Liste zeigt, wie viele Tage in Folge du schon etwas geschrieben hast.'],
+    ['Weicher:', 'Seiten und Einträge gleiten sanft ein, die gewählte Stimmung hüpft kurz und ist größer.'],
+    ['Wörter zählen:', 'Unter dem Text steht, wie viele Wörter du geschrieben hast. Strg/⌘ + Enter speichert.'],
+    ['Rückgängig:', 'Eintrag aus Versehen gelöscht? Unten auf „Rückgängig“ tippen.'],
   ];
   const KEY = 'tagebuch.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

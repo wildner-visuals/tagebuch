@@ -36,13 +36,24 @@
   const blank = () => ({ id: null, date: L.today(), title: '', text: '', mood: '' });
 
   let toastTimer;
-  const toast = (text) => {
+  // Meldung unten, optional mit Knopf (z. B. „Rückgängig“)
+  const toast = (text, knopf, aktion) => {
     const t = document.getElementById('toast');
     t.textContent = text;
+    if (knopf) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-knopf'; b.textContent = knopf;
+      b.addEventListener('click', () => { clearTimeout(toastTimer); t.classList.remove('an'); t.hidden = true; aktion(); });
+      t.append(b);
+    }
     t.hidden = false;
+    t.classList.remove('an'); void t.offsetWidth; t.classList.add('an');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+    toastTimer = setTimeout(() => { t.classList.remove('an'); toastTimer = setTimeout(() => { t.hidden = true; }, 200); }, knopf ? 5000 : 3000);
   };
+  const woerter = (text) => (String(text || '').trim().match(/\S+/g) || []).length;
+  const woerterText = (n) => `${n} ${n === 1 ? 'Wort' : 'Wörter'}`;
+  let letzteStimmung = null;
 
   const applySize = () => { document.documentElement.dataset.size = data.settings.size; };
 
@@ -51,12 +62,12 @@
 
   const listeHtml = () => {
     if (!data.entries.length) {
-      return '<div class="card leer">Noch keine Einträge.<br>Tippe unten auf „Schreiben“, dann geht’s los.</div>';
+      return '<div class="card leer"><div class="leer-bild" aria-hidden="true">✍️</div><strong>Noch keine Einträge</strong><span>Tippe unten auf „Schreiben“, dann geht’s los.</span><button type="button" class="btn fit" data-act="tab" data-to="write">Ersten Eintrag schreiben</button></div>';
     }
     const items = L.filterEntries(data.entries, { q: search });
     if (!items.length) return `<p class="leer">Keine Treffer für „${esc(search)}“.</p>`;
-    return items.map((e) => `
-      <button type="button" class="card eintrag" data-act="zeige" data-id="${esc(e.id)}">
+    return items.map((e, n) => `
+      <button type="button" class="card eintrag" style="--i:${Math.min(n, 10)}" data-act="zeige" data-id="${esc(e.id)}">
         <div class="kopf"><span>${esc(datumKurz(e.date))}</span><span>${esc(e.mood)}</span></div>
         <b>${e.title ? esc(e.title) : '<span class="muted">(ohne Titel)</span>'}</b>
         <p>${esc(e.text)}</p>
@@ -122,9 +133,10 @@
       <input id="titel" data-feld="title" value="${esc(f.title)}" maxlength="120" placeholder="Zum Beispiel: Ein guter Tag">
       <h2>Stimmung</h2>
       <div class="chips">${L.MOODS.map(([em, lab]) =>
-        `<button type="button" class="chip stimmung" data-act="stimmung" data-wert="${em}" aria-pressed="${f.mood === em}" aria-label="${lab}" title="${lab}">${em}</button>`).join('')}</div>
+        `<button type="button" class="chip stimmung${letzteStimmung === em && f.mood === em ? ' pop' : ''}" data-act="stimmung" data-wert="${em}" aria-pressed="${f.mood === em}" aria-label="${lab}" title="${lab}">${em}</button>`).join('')}</div>
       <label for="text">Text</label>
       <textarea id="text" data-feld="text" rows="12" placeholder="Was war heute?">${esc(f.text)}</textarea>
+      <p class="woerter" id="woerter" aria-live="off">${woerterText(woerter(f.text))} · Strg/⌘ + Enter speichert</p>
       <p class="fehler" id="fehler" role="alert"></p>
       <button type="button" class="btn" data-act="speichern">Speichern</button>
       ${neu
@@ -193,8 +205,9 @@
     </nav>`;
   };
 
-  const render = () => { app.innerHTML = pages[view.page]() + nav(); };
-  const go = (page, extra) => { view = Object.assign({ page }, extra); render(); window.scrollTo(0, 0); };
+  const render = () => { app.classList.remove('rein'); app.innerHTML = pages[view.page]() + nav(); letzteStimmung = null; };
+  // Seitenwechsel: Inhalt blendet weich ein
+  const go = (page, extra) => { view = Object.assign({ page }, extra); render(); void app.offsetWidth; app.classList.add('rein'); window.scrollTo(0, 0); };
 
   /* ---------- Aktionen ---------- */
   const startNeu = () => {
@@ -271,16 +284,23 @@
         return go('write');
       }
       case 'loeschen': {
-        if (!confirm('Diesen Eintrag wirklich löschen? Das lässt sich nicht rückgängig machen.')) return;
+        if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+        const weg = data.entries.find((x) => x.id === id);
         data.entries = data.entries.filter((x) => x.id !== id);
         save();
-        toast('Eintrag gelöscht');
-        return go('list');
+        go('list');
+        return toast('Eintrag gelöscht', 'Rückgängig', () => {
+          if (weg && !data.entries.some((x) => x.id === weg.id)) { data.entries.push(weg); save(); }
+          go('detail', { id });
+        });
       }
       case 'stimmung':
         form.mood = form.mood === t.dataset.wert ? '' : t.dataset.wert;
         if (!form.id) draftSave();
-        return render();
+        render();
+        letzteStimmung = form.mood;
+        { const b = app.querySelector(`.stimmung[data-wert="${form.mood}"]`); if (b) b.classList.add('pop'); }
+        return;
       case 'speichern':
         return speichern();
       case 'abbrechen': {
@@ -327,6 +347,7 @@
     if (t.dataset.feld && form) {
       form[t.dataset.feld] = t.value;
       if (!form.id) draftSave();
+      if (t.dataset.feld === 'text') { const w = document.getElementById('woerter'); if (w) w.firstChild.textContent = `${woerterText(woerter(t.value))} · Strg/⌘ + Enter speichert`; }
       return;
     }
     if (t.dataset.set === 'name') {
@@ -338,6 +359,13 @@
       view[t.dataset.druck] = t.value;
       document.getElementById('druckBereich').innerHTML = druckHtml();
     }
+  });
+
+  // Tastatur beim Schreiben: Strg/⌘ + Enter speichert, Enter im Titel springt zum Text
+  app.addEventListener('keydown', (ev) => {
+    if (!form || view.page !== 'write') return;
+    if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); speichern(); return; }
+    if (ev.key === 'Enter' && ev.target.id === 'titel') { ev.preventDefault(); document.getElementById('text').focus(); }
   });
 
   // Sicherung laden
