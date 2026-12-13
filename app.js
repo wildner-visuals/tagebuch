@@ -195,17 +195,16 @@
 
   const pages = { list: pageList, detail: pageDetail, write: pageWrite, settings: pageSettings, print: pagePrint };
 
+  // Die untere Leiste bleibt stehen und wird nur in ihren Markierungen aktualisiert
+  const tabs = document.getElementById('tabs');
   const nav = () => {
     const tab = view.page === 'write' ? 'write' : view.page === 'settings' ? 'settings' : 'list';
-    const cur = (name) => (tab === name ? ' aria-current="page"' : '');
-    return `<nav class="tabs" aria-label="Hauptmenü">
-      <button type="button" data-act="tab" data-to="list"${cur('list')}>Einträge</button>
-      <button type="button" data-act="tab" data-to="write"${cur('write')}>Schreiben</button>
-      <button type="button" data-act="tab" data-to="settings"${cur('settings')}>Einstellungen</button>
-    </nav>`;
+    tabs.querySelectorAll('[data-to]').forEach((b) => {
+      if (b.dataset.to === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
   };
 
-  const render = () => { app.classList.remove('rein'); app.innerHTML = pages[view.page]() + nav(); letzteStimmung = null; };
+  const render = () => { app.classList.remove('rein'); app.innerHTML = pages[view.page](); nav(); letzteStimmung = null; };
   // Seitenwechsel: Inhalt blendet weich ein
   const go = (page, extra) => { view = Object.assign({ page }, extra); render(); void app.offsetWidth; app.classList.add('rein'); window.scrollTo(0, 0); };
 
@@ -263,7 +262,7 @@
   };
 
   /* ---------- Ereignisse ---------- */
-  app.addEventListener('click', (ev) => {
+  const klick = (ev) => {
     const t = ev.target.closest('[data-act]');
     if (!t) return;
     const id = t.dataset.id;
@@ -334,7 +333,9 @@
       case 'drucken':
         return window.print();
     }
-  });
+  };
+  app.addEventListener("click", klick);
+  document.getElementById("tabs").addEventListener("click", klick);
 
   // Eingaben ohne komplettes Neuzeichnen, damit die Tastatur offen bleibt
   app.addEventListener('input', (ev) => {

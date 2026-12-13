@@ -17,6 +17,11 @@
 </head>
 <body>
 <main id="app"></main>
+<nav class="tabs" id="tabs" aria-label="Hauptmenü">
+  <button type="button" data-act="tab" data-to="list">Einträge</button>
+  <button type="button" data-act="tab" data-to="write">Schreiben</button>
+  <button type="button" data-act="tab" data-to="settings">Einstellungen</button>
+</nav>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="datei" accept="application/json,.json" hidden>
 <script src="logic.js"></script>
