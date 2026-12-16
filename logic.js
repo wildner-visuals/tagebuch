@@ -11,6 +11,22 @@
     ['😴', 'müde'],
   ];
   const MAX_TEXT = 20000;
+  // Schreibfragen: jeden Tag eine andere, ohne Zufall (am selben Tag immer dieselbe)
+  const FRAGEN = [
+    'Was war heute der schönste Moment?', 'Wofür bist du heute dankbar?', 'Was hat dich heute zum Lachen gebracht?', 'Was war heute schwerer als gedacht?',
+    'Wem hast du heute gern zugehört?', 'Was hast du heute Neues gelernt?', 'Worauf freust du dich morgen?', 'Was würdest du heute anders machen?',
+    'Welcher Geruch oder Klang gehört zu diesem Tag?', 'Was hat dir heute Kraft gegeben?', 'Was hat dich heute Kraft gekostet?', 'Worauf bist du heute stolz?',
+    'Was ging dir heute nicht aus dem Kopf?', 'Wann warst du heute ganz bei dir?', 'Wem möchtest du noch Danke sagen?', 'Was hast du heute draußen gesehen?',
+    'Welches Lied passt zu diesem Tag?', 'Was möchtest du loslassen?', 'Was hat dich heute überrascht?', 'Welche kleine Sache hat gut geklappt?',
+    'Was hättest du heute gern jemandem erzählt?', 'Was war heute typisch für dich?', 'Wobei hast du heute die Zeit vergessen?', 'Was brauchst du gerade am meisten?',
+    'Woran willst du dich in einem Jahr erinnern?', 'Was hast du heute für dich getan?', 'Was hast du heute für andere getan?', 'Wie würdest du diesen Tag in drei Worten nennen?',
+    'Was hat heute gut geschmeckt?', 'Welche Entscheidung war heute richtig?', 'Was macht dir gerade Sorgen?', 'Welches Bild bleibt von heute?',
+    'Was hat sich in letzter Zeit verändert?', 'Wer hat dir heute gutgetan?', 'Was möchtest du diese Woche noch schaffen?', 'Worüber hast du heute lange nachgedacht?',
+  ];
+  const frageFuer = (iso, plus = 0) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return FRAGEN[(Math.floor(Date.UTC(y, m - 1, d) / 864e5) * 7 + plus) % FRAGEN.length];
+  };
 
   const pad = (n) => String(n).padStart(2, '0');
   // Lokales Datum als JJJJ-MM-TT (nicht UTC, sonst springt der Tag nachts)
@@ -58,6 +74,7 @@
         text: e.text,
         mood: String(e.mood || ''),
         created: Number(e.created) || Date.now(),
+        ...(typeof e.bild === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(e.bild) ? { bild: e.bild } : {}),
       }));
     return { entries, name: typeof d.name === 'string' ? d.name : '' };
   };
@@ -76,7 +93,7 @@
     entries,
   });
 
-  const api = { MOODS, MAX_TEXT, today, isDate, uid, validate, sortEntries, filterEntries, parseBackup, mergeEntries, backupObject };
+  const api = { FRAGEN, frageFuer, MOODS, MAX_TEXT, today, isDate, uid, validate, sortEntries, filterEntries, parseBackup, mergeEntries, backupObject };
   globalThis.Logic = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();

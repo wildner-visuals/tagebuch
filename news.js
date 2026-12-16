@@ -1,12 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-10-feinschliff';
+  const NEWS_ID = '2026-12-17-foto-frage';
   const TITLE = 'Neu im Tagebuch';
   const NEWS = [
-    ['Weicher:', 'Seiten und Einträge gleiten sanft ein, die gewählte Stimmung hüpft kurz und ist größer.'],
-    ['Wörter zählen:', 'Unter dem Text steht, wie viele Wörter du geschrieben hast. Strg/⌘ + Enter speichert.'],
-    ['Rückgängig:', 'Eintrag aus Versehen gelöscht? Unten auf „Rückgängig“ tippen.'],
+    ['Foto zum Eintrag:', 'Beim Schreiben unten ein Foto hinzufügen. Es bleibt nur auf deinem Gerät und kommt in die Sicherung mit.'],
+    ['Frage des Tages:', 'Keine Idee? Jeden Tag wartet eine neue Frage. Antippen, und sie steht schon im Text.'],
   ];
   const KEY = 'tagebuch.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }

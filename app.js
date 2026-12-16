@@ -25,15 +25,20 @@
     try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
     catch (e) { toast('Speichern ging nicht. Bitte eine Sicherung speichern.'); return false; }
   };
+  const F = globalThis.Fotos;
+  // Fotos erst nach dem Zeichnen einsetzen; sie liegen außerhalb der Textdaten
+  const fotosZeigen = () => app.querySelectorAll('img[data-foto]').forEach(async (img) => {
+    try { const b = await F.hole(img.dataset.foto); if (b) { img.src = b; img.hidden = false; } } catch (e) { /* ohne Foto weiter */ }
+  });
   const draftLoad = () => { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch (e) { return null; } };
-  const draftSave = () => { try { localStorage.setItem(DRAFT, JSON.stringify(form)); } catch (e) { /* ohne Entwurf weiter */ } };
+  const draftSave = () => { try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign({}, form, { bild: undefined }))); } catch (e) { /* ohne Entwurf weiter */ } };
   const draftClear = () => { try { localStorage.removeItem(DRAFT); } catch (e) { /* egal */ } };
 
   /* ---------- Zustand ---------- */
   let view = { page: 'list' };   // list | detail | write | settings | print
   let search = '';
   let form = null;               // Formular beim Schreiben oder Bearbeiten
-  const blank = () => ({ id: null, date: L.today(), title: '', text: '', mood: '' });
+  const blank = () => ({ id: null, date: L.today(), title: '', text: '', mood: '', frage: 0 });
 
   let toastTimer;
   // Meldung unten, optional mit Knopf (z. B. „Rückgängig“)
@@ -71,6 +76,7 @@
         <div class="kopf"><span>${esc(datumKurz(e.date))}</span><span>${esc(e.mood)}</span></div>
         <b>${e.title ? esc(e.title) : '<span class="muted">(ohne Titel)</span>'}</b>
         <p>${esc(e.text)}</p>
+        ${e.foto ? `<img class="mini" data-foto="${esc(e.id)}" alt="" hidden>` : ''}
       </button>`).join('');
   };
 
@@ -102,6 +108,7 @@
     <h1>Tagebuch</h1>
     <p class="sub">${[anzahlText(data.entries.length) || 'Dein Tagebuch ist noch leer', schreibSerie() > 1 ? `${schreibSerie()} Tage in Folge geschrieben` : ''].filter(Boolean).join(' · ')}</p>
     ${rueckblickHtml()}
+    ${search || data.entries.some((e) => e.date === L.today()) ? '' : `<button type="button" class="card frage" data-act="frageStart"><small>Frage des Tages</small><b>${esc(L.frageFuer(L.today()))}</b><span>Antworten ›</span></button>`}
     <div class="suche"><input type="search" id="suche" placeholder="Einträge durchsuchen" value="${esc(search)}" aria-label="Einträge durchsuchen"></div>
     <button type="button" class="btn ghost" data-act="tab" data-to="print">Zusammenfassung drucken</button>
     <div class="liste" id="liste">${listeHtml()}</div>`;
@@ -114,6 +121,7 @@
       <article class="card blatt">
         <div class="datum">${esc(datumLang(e.date))}${e.mood ? ' ' + esc(e.mood) : ''}</div>
         ${e.title ? `<h1 class="titel">${esc(e.title)}</h1>` : ''}
+        ${e.foto ? `<img class="foto" data-foto="${esc(e.id)}" alt="Foto zum Eintrag" hidden>` : ''}
         <div class="text">${esc(e.text)}</div>
       </article>
       <div class="row">
@@ -135,8 +143,13 @@
       <div class="chips">${L.MOODS.map(([em, lab]) =>
         `<button type="button" class="chip stimmung${letzteStimmung === em && f.mood === em ? ' pop' : ''}" data-act="stimmung" data-wert="${em}" aria-pressed="${f.mood === em}" aria-label="${lab}" title="${lab}">${em}</button>`).join('')}</div>
       <label for="text">Text</label>
+      ${neu && !f.text.includes(L.frageFuer(L.today(), f.frage || 0)) ? `<div class="frage-zeile"><button type="button" class="frage-text" data-act="frageNehmen" id="frage">${esc(L.frageFuer(L.today(), f.frage || 0))}</button><button type="button" class="chip" data-act="frageAndere" aria-label="Andere Frage">↻</button></div>` : ''}
       <textarea id="text" data-feld="text" rows="12" placeholder="Was war heute?">${esc(f.text)}</textarea>
       <p class="woerter" id="woerter" aria-live="off">${woerterText(woerter(f.text))} · Strg/⌘ + Enter speichert</p>
+      <h2>Foto</h2>
+      <div class="foto-feld">${f.bild || f.fotoDa
+        ? `<img class="foto"${f.bild ? ` src="${f.bild}"` : ` data-foto="${esc(f.id)}" hidden`} alt="Foto zum Eintrag"><div class="row"><button type="button" class="btn ghost fit" data-act="fotoWahl">Anderes Foto</button><button type="button" class="btn danger fit" data-act="fotoWeg">Foto entfernen</button></div>`
+        : '<button type="button" class="btn ghost" data-act="fotoWahl">📷 Foto hinzufügen</button><p class="muted small">Bleibt nur auf diesem Gerät.</p>'}</div>
       <p class="fehler" id="fehler" role="alert"></p>
       <button type="button" class="btn" data-act="speichern">Speichern</button>
       ${neu
@@ -176,6 +189,7 @@
       <article>
         <div class="meta">${esc(datumLang(e.date))}${e.mood ? ' ' + esc(e.mood) : ''}</div>
         ${e.title ? `<h3>${esc(e.title)}</h3>` : ''}
+        ${e.foto ? `<img class="foto" data-foto="${esc(e.id)}" alt="" hidden>` : ''}
         <div class="text">${esc(e.text)}</div>
       </article>`).join('')}</div>`;
   };
@@ -204,7 +218,7 @@
     });
   };
 
-  const render = () => { app.classList.remove('rein'); app.innerHTML = pages[view.page](); nav(); letzteStimmung = null; };
+  const render = () => { app.classList.remove('rein'); app.innerHTML = pages[view.page](); nav(); letzteStimmung = null; fotosZeigen(); };
   // Seitenwechsel: Inhalt blendet weich ein
   const go = (page, extra) => { view = Object.assign({ page }, extra); render(); void app.offsetWidth; app.classList.add('rein'); window.scrollTo(0, 0); };
 
@@ -215,7 +229,9 @@
     go('write');
   };
 
-  const speichern = () => {
+  let speichert = false;
+  const speichern = async () => {
+    if (speichert || !form) return; // Doppeltipp legt sonst zwei Einträge an
     const eintrag = {
       date: form.date,
       title: String(form.title || '').trim().slice(0, 120),
@@ -228,8 +244,19 @@
     const vorher = JSON.stringify(data.entries);
     let e = form.id ? data.entries.find((x) => x.id === form.id) : null;
     const neu = !e;
+    const id = e ? e.id : L.uid();
+    const f = form;
+    speichert = true;
+    try {
+      if (f.bild) await F.setze(id, f.bild);
+      else if (!f.fotoDa && e && e.foto) await F.weg(id);
+    } catch (err) {
+      document.getElementById('fehler').textContent = 'Das Foto ließ sich nicht speichern. Vielleicht ist der Speicher voll. Ohne Foto geht es.';
+      return;
+    } finally { speichert = false; }
+    eintrag.foto = !!(f.bild || f.fotoDa);
     if (e) Object.assign(e, eintrag, { updated: Date.now() });
-    else { e = Object.assign({ id: L.uid(), created: Date.now() }, eintrag); data.entries.push(e); }
+    else { e = Object.assign({ id, created: Date.now() }, eintrag); data.entries.push(e); }
 
     if (!save()) { data.entries = JSON.parse(vorher); return; }
     if (neu) draftClear();
@@ -240,7 +267,13 @@
 
   const exportieren = async () => {
     const name = `tagebuch-sicherung-${L.today()}.json`;
-    const text = JSON.stringify(L.backupObject(data.entries, data.settings.name), null, 2);
+    // Fotos kommen mit in die Datei, sonst wären sie bei einem neuen Handy weg
+    const mitBild = await Promise.all(data.entries.map(async (e) => {
+      if (!e.foto) return e;
+      const bild = await F.hole(e.id).catch(() => null);
+      return bild ? Object.assign({}, e, { bild }) : e;
+    }));
+    const text = JSON.stringify(L.backupObject(mitBild, data.settings.name), null, 2);
     const file = new File([text], name, { type: 'application/json' });
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -279,8 +312,23 @@
       case 'bearbeiten': {
         const e = data.entries.find((x) => x.id === id);
         if (!e) return;
-        form = { id: e.id, date: e.date, title: e.title, text: e.text, mood: e.mood };
+        form = { id: e.id, date: e.date, title: e.title, text: e.text, mood: e.mood, fotoDa: !!e.foto };
         return go('write');
+      }
+      case 'fotoWahl': return document.getElementById('fotoDatei').click();
+      case 'fotoWeg': form.bild = ''; form.fotoDa = false; return render();
+      case 'frageAndere':
+        form.frage = (form.frage || 0) + 1;
+        document.getElementById('frage').textContent = L.frageFuer(L.today(), form.frage);
+        return draftSave();
+      case 'frageStart': startNeu(); /* falls through */
+      case 'frageNehmen': {
+        const q = L.frageFuer(L.today(), form.frage || 0);
+        if (!form.text.includes(q)) form.text = (form.text.trim() ? form.text.trimEnd() + '\n\n' : '') + q + '\n';
+        draftSave(); render();
+        const feld = document.getElementById('text');
+        feld.focus(); feld.setSelectionRange(feld.value.length, feld.value.length);
+        return;
       }
       case 'loeschen': {
         if (!confirm('Diesen Eintrag wirklich löschen?')) return;
@@ -288,6 +336,8 @@
         data.entries = data.entries.filter((x) => x.id !== id);
         save();
         go('list');
+        // Foto erst entfernen, wenn „Rückgängig“ nicht mehr möglich ist
+        if (weg && weg.foto) setTimeout(() => { if (!data.entries.some((x) => x.id === weg.id)) F.weg(weg.id).catch(() => {}); }, 6000);
         return toast('Eintrag gelöscht', 'Rückgängig', () => {
           if (weg && !data.entries.some((x) => x.id === weg.id)) { data.entries.push(weg); save(); }
           go('detail', { id });
@@ -327,6 +377,7 @@
         if (!confirm('Das lässt sich nicht rückgängig machen. Ganz sicher?')) return;
         data.entries = [];
         save();
+        F.leeren().catch(() => {});
         toast('Alle Einträge gelöscht');
         return go('settings');
       }
@@ -342,7 +393,7 @@
     const t = ev.target;
     if (t.id === 'suche') {
       search = t.value;
-      document.getElementById('liste').innerHTML = listeHtml();
+      document.getElementById('liste').innerHTML = listeHtml(); fotosZeigen();
       return;
     }
     if (t.dataset.feld && form) {
@@ -358,7 +409,7 @@
     }
     if (t.dataset.druck && view.page === 'print') {
       view[t.dataset.druck] = t.value;
-      document.getElementById('druckBereich').innerHTML = druckHtml();
+      document.getElementById('druckBereich').innerHTML = druckHtml(); fotosZeigen();
     }
   });
 
@@ -367,6 +418,14 @@
     if (!form || view.page !== 'write') return;
     if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); speichern(); return; }
     if (ev.key === 'Enter' && ev.target.id === 'titel') { ev.preventDefault(); document.getElementById('text').focus(); }
+  });
+
+  document.getElementById('fotoDatei').addEventListener('change', async (ev) => {
+    const datei = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!datei || !form) return;
+    try { const bild = await F.verkleinern(datei); if (form) { form.bild = bild; render(); } }
+    catch (e) { toast(e.message || 'Das Bild konnte nicht gelesen werden.'); }
   });
 
   // Sicherung laden
@@ -380,7 +439,14 @@
       const zusammen = L.mergeEntries(data.entries, back.entries);
       const neu = zusammen.length - data.entries.length;
       if (!neu) { toast('Keine neuen Einträge in dieser Sicherung.'); return; }
-      if (!confirm(`${neu} neue ${neu === 1 ? 'Eintrag' : 'Einträge'} übernehmen? Deine vorhandenen Einträge bleiben unverändert.`)) return;
+      if (!confirm(`${neu === 1 ? '1 neuen Eintrag' : `${neu} neue Einträge`} übernehmen? Deine vorhandenen Einträge bleiben unverändert.`)) return;
+      const da = new Set(data.entries.map((e) => e.id));
+      for (const e of zusammen) {
+        if (da.has(e.id)) continue;
+        const bild = e.bild;
+        delete e.bild;
+        if (bild) { try { await F.setze(e.id, bild); e.foto = true; } catch (err) { /* Eintrag auch ohne Foto behalten */ } }
+      }
       data.entries = zusammen;
       if (!data.settings.name && back.name) data.settings.name = back.name;
       save();
