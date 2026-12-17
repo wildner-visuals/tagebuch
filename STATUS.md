@@ -1,5 +1,9 @@
 # Tagebuch – Status
 
+## 18. Dezember 2026 (tagebuch-v10)
+- Aufklappbares Stimmungsjahr in Farben. Warum: „An diesem Tag“ gab es schon, deshalb Jahresübersicht.
+- Offen: nicht auf dem echten iPhone getestet.
+
 ## Optik-Runde 2 (17. Dezember 2026, Version tagebuch-v9)
 - Dunkelmodus: Flieder für Text, Pflaume für Knöpfe (`--btn`) statt Rosa. Warum: Der rosa Hauptknopf war das Lauteste auf dem Bildschirm.
 - Liste: Tag groß im Kästchen, Wochentag daneben, „(ohne Titel)“ entfällt. Warum: Beim Nachlesen sucht man zuerst nach dem Tag.
