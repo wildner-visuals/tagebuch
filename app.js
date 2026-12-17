@@ -8,7 +8,11 @@
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const datumLang = (d) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const datumKurz = (d) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const datumKurz = (d) => new Date(d + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  // Liste: Tag groß im Kästchen, daneben Wochentag (Jahr nur, wenn es nicht das laufende ist)
+  const tagBlock = (d) => { const x = new Date(d + 'T12:00:00'); return `<b>${x.getDate()}</b>${esc(x.toLocaleDateString('de-DE', { month: 'short' }))}`; };
+  const datumKopf = (d) => { const x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('de-DE', { weekday: 'long' }) + (x.getFullYear() === new Date().getFullYear() ? '' : ` · ${x.getFullYear()}`); };
 
   /* ---------- Speicher ---------- */
   const load = () => {
@@ -73,10 +77,13 @@
     if (!items.length) return `<p class="leer">Keine Treffer für „${esc(search)}“.</p>`;
     return items.map((e, n) => `
       <button type="button" class="card eintrag" style="--i:${Math.min(n, 10)}" data-act="zeige" data-id="${esc(e.id)}">
-        <div class="kopf"><span>${esc(datumKurz(e.date))}</span><span>${esc(e.mood)}</span></div>
-        <b>${e.title ? esc(e.title) : '<span class="muted">(ohne Titel)</span>'}</b>
-        <p>${esc(e.text)}</p>
+        <span class="tagblock" aria-hidden="true">${tagBlock(e.date)}</span>
+        <span class="inhalt">
+          <span class="kopf"><span>${esc(datumKopf(e.date))}</span><span>${esc(e.mood)}</span></span>
+          ${e.title ? `<b>${esc(e.title)}</b>` : ''}
+          <span class="auszug${e.title ? '' : ' allein'}">${esc(e.text)}</span>
         ${e.foto ? `<img class="mini" data-foto="${esc(e.id)}" alt="" hidden>` : ''}
+        </span>
       </button>`).join('');
   };
 
@@ -99,7 +106,7 @@
   const rueckblickHtml = () => {
     const alt = anDiesemTag();
     if (!alt.length || search) return '';
-    return `<div class="card rueckblick"><div class="kopf"><span>An diesem Tag</span><span>${alt.length} ${alt.length === 1 ? 'Eintrag' : 'Einträge'}</span></div>
+    return `<div class="card rueckblick"><small>An diesem Tag</small>
       ${alt.slice(0, 2).map((e) => `<button type="button" class="rueck-zeile" data-act="zeige" data-id="${esc(e.id)}">
         <span>${esc(new Date(e.date + 'T12:00:00').getFullYear())}</span> <b>${e.title ? esc(e.title) : '<span class="muted">(ohne Titel)</span>'}</b></button>`).join('')}</div>`;
   };
@@ -108,9 +115,8 @@
     <h1>Tagebuch</h1>
     <p class="sub">${[anzahlText(data.entries.length) || 'Dein Tagebuch ist noch leer', schreibSerie() > 1 ? `${schreibSerie()} Tage in Folge geschrieben` : ''].filter(Boolean).join(' · ')}</p>
     ${rueckblickHtml()}
-    ${search || data.entries.some((e) => e.date === L.today()) ? '' : `<button type="button" class="card frage" data-act="frageStart"><small>Frage des Tages</small><b>${esc(L.frageFuer(L.today()))}</b><span>Antworten ›</span></button>`}
-    <div class="suche"><input type="search" id="suche" placeholder="Einträge durchsuchen" value="${esc(search)}" aria-label="Einträge durchsuchen"></div>
-    <button type="button" class="btn ghost" data-act="tab" data-to="print">Zusammenfassung drucken</button>
+    ${search || data.entries.some((e) => e.date === L.today()) ? '' : `<button type="button" class="card frage" data-act="frageStart"><small>Frage des Tages</small><b>${esc(L.frageFuer(L.today()))}</b><span>Antworten</span></button>`}
+    ${data.entries.length ? `<div class="suche"><input type="search" id="suche" placeholder="Einträge durchsuchen" value="${esc(search)}" aria-label="Einträge durchsuchen"><button type="button" class="btn ghost" data-act="tab" data-to="print" aria-label="Zusammenfassung drucken">Drucken</button></div>` : ''}
     <div class="liste" id="liste">${listeHtml()}</div>`;
 
   const pageDetail = () => {
@@ -144,12 +150,12 @@
         `<button type="button" class="chip stimmung${letzteStimmung === em && f.mood === em ? ' pop' : ''}" data-act="stimmung" data-wert="${em}" aria-pressed="${f.mood === em}" aria-label="${lab}" title="${lab}">${em}</button>`).join('')}</div>
       <label for="text">Text</label>
       ${neu && !f.text.includes(L.frageFuer(L.today(), f.frage || 0)) ? `<div class="frage-zeile"><button type="button" class="frage-text" data-act="frageNehmen" id="frage">${esc(L.frageFuer(L.today(), f.frage || 0))}</button><button type="button" class="chip" data-act="frageAndere" aria-label="Andere Frage">↻</button></div>` : ''}
-      <textarea id="text" data-feld="text" rows="12" placeholder="Was war heute?">${esc(f.text)}</textarea>
-      <p class="woerter" id="woerter" aria-live="off">${woerterText(woerter(f.text))} · Strg/⌘ + Enter speichert</p>
+      <textarea id="text" data-feld="text" rows="9" placeholder="Was war heute?">${esc(f.text)}</textarea>
+      <p class="woerter" id="woerter" aria-live="off"><span>${woerterText(woerter(f.text))}</span><span class="tastatur"> · Strg/⌘ + Enter speichert</span></p>
       <h2>Foto</h2>
       <div class="foto-feld">${f.bild || f.fotoDa
         ? `<img class="foto"${f.bild ? ` src="${f.bild}"` : ` data-foto="${esc(f.id)}" hidden`} alt="Foto zum Eintrag"><div class="row"><button type="button" class="btn ghost fit" data-act="fotoWahl">Anderes Foto</button><button type="button" class="btn danger fit" data-act="fotoWeg">Foto entfernen</button></div>`
-        : '<button type="button" class="btn ghost" data-act="fotoWahl">📷 Foto hinzufügen</button><p class="muted small">Bleibt nur auf diesem Gerät.</p>'}</div>
+        : '<button type="button" class="btn ghost" data-act="fotoWahl">Foto hinzufügen</button><p class="muted small">Bleibt nur auf diesem Gerät.</p>'}</div>
       <p class="fehler" id="fehler" role="alert"></p>
       <button type="button" class="btn" data-act="speichern">Speichern</button>
       ${neu
@@ -170,7 +176,7 @@
       <button type="button" class="btn" data-act="exportieren">Sicherung speichern (${data.entries.length} ${data.entries.length === 1 ? 'Eintrag' : 'Einträge'})</button>
       <button type="button" class="btn ghost" data-act="importieren">Sicherung laden</button>
     </div>
-    <h2>Gefahrenzone</h2>
+    <h2>Alles löschen</h2>
     <button type="button" class="btn danger" data-act="alleLoeschen">Alle Einträge löschen</button>`;
 
   const druckHtml = () => {
@@ -399,7 +405,7 @@
     if (t.dataset.feld && form) {
       form[t.dataset.feld] = t.value;
       if (!form.id) draftSave();
-      if (t.dataset.feld === 'text') { const w = document.getElementById('woerter'); if (w) w.firstChild.textContent = `${woerterText(woerter(t.value))} · Strg/⌘ + Enter speichert`; }
+      if (t.dataset.feld === 'text') { const w = document.getElementById('woerter'); if (w) w.firstChild.textContent = woerterText(woerter(t.value)); }
       return;
     }
     if (t.dataset.set === 'name') {

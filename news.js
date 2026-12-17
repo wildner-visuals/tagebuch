@@ -1,11 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-17-foto-frage';
+  const NEWS_ID = '2026-12-17-optik-2';
   const TITLE = 'Neu im Tagebuch';
   const NEWS = [
-    ['Foto zum Eintrag:', 'Beim Schreiben unten ein Foto hinzufügen. Es bleibt nur auf deinem Gerät und kommt in die Sicherung mit.'],
-    ['Frage des Tages:', 'Keine Idee? Jeden Tag wartet eine neue Frage. Antippen, und sie steht schon im Text.'],
+    ['Ruhigeres Dunkel:', 'Flieder und Pflaume statt Rosa, dazu ein neues App-Symbol.'],
+    ['Liste auf einen Blick:', 'Der Tag steht groß neben jedem Eintrag. Drucken findest du jetzt neben der Suche.'],
   ];
   const KEY = 'tagebuch.news';
   try { if (localStorage.getItem(KEY) === NEWS_ID) return; } catch (e) { return; }
@@ -16,7 +16,7 @@
     if (text) n.textContent = text;
     return n;
   };
-  const back = el('div', 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center');
+  const back = el('div', 'position:fixed;inset:0;z-index:10000;background:rgba(20,16,28,.6);display:flex;align-items:flex-end;justify-content:center');
   const card = el('div', 'width:100%;max-width:620px;max-height:85vh;overflow:auto;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--surface);color:var(--fg)');
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
@@ -31,7 +31,7 @@
   ok.className = 'btn';
   ok.type = 'button';
   ok.addEventListener('click', () => { localStorage.setItem(KEY, NEWS_ID); back.remove(); });
-  card.append(el('b', 'display:block;margin-bottom:14px;font-size:19px;text-align:center', '✍️ ' + TITLE), list, ok);
+  card.append(el('b', 'display:block;margin-bottom:14px;font-size:19px;text-align:center', TITLE), list, ok);
   back.append(card);
   document.body.append(back);
 })();

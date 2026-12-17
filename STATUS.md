@@ -1,5 +1,14 @@
 # Tagebuch – Status
 
+## Optik-Runde 2 (17. Dezember 2026, Version tagebuch-v9)
+- Dunkelmodus: Flieder für Text, Pflaume für Knöpfe (`--btn`) statt Rosa. Warum: Der rosa Hauptknopf war das Lauteste auf dem Bildschirm.
+- Liste: Tag groß im Kästchen, Wochentag daneben, „(ohne Titel)“ entfällt. Warum: Beim Nachlesen sucht man zuerst nach dem Tag.
+- „Zusammenfassung drucken“ als kleiner Knopf neben der Suche, ohne Einträge ausgeblendet. Warum: Der breite Knopf trennte Suche und Liste, obwohl er selten gebraucht wird.
+- „An diesem Tag“ hatte keinen Innenabstand und klebte zusammen, behoben.
+- Beschriftungen einheitlich statt mal klein, mal in Großbuchstaben. Symbole in der unteren Leiste. Tastaturhinweis nur noch mit Maus.
+- theme-color passt zum Hintergrund, hell und dunkel getrennt. App-Symbol: Buch mit Lesezeichen (`tools/icons.py`).
+- Offen: nicht auf dem echten iPhone getestet; ein installiertes Symbol ändert sich erst nach erneutem Hinzufügen.
+
 Stand: 28.11.2026
 
 ## Version 1 (Grundgerüst, zum Testen)

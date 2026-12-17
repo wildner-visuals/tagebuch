@@ -1,23 +1,27 @@
-"""Erzeugt die App-Symbole (Tagebuch: Blatt mit Zeilen auf Pflaumenviolett) ohne Zusatzpakete. Im App-Ordner ausführen."""
+"""Erzeugt die App-Symbole (Tagebuch: Buch mit Lesezeichen auf Pflaume) ohne Zusatzpakete. Im App-Ordner ausführen."""
 import struct, zlib
 
-BG = (109, 63, 99)
-PAPER = (255, 253, 248)
-LINE = (200, 170, 195)
-INK = (109, 63, 99)
+BG_OBEN, BG_UNTEN = (132, 92, 142), (70, 42, 82)
+PAPER, RUECKEN = (255, 253, 248), (201, 184, 238)
+BAND, LINE = (114, 87, 154), (214, 202, 224)
+
+def rund(x, y, l, o, r, u, rad):  # Rechteck mit runden Ecken
+    if not (l <= x <= r and o <= y <= u): return False
+    dx, dy = max(l + rad - x, x - r + rad, 0), max(o + rad - y, y - u + rad, 0)
+    return dx * dx + dy * dy <= rad * rad
 
 def pixel(x, y):  # x, y in 0..1
-    if 0.24 <= x <= 0.76 and 0.18 <= y <= 0.82:
-        if 0.30 <= x <= 0.70 and any(abs(y - t) < 0.018 for t in (0.36, 0.46, 0.56, 0.66)):
-            return LINE
-        if 0.30 <= x <= 0.70 and abs(y - 0.26) < 0.03:
-            return INK
+    if rund(x, y, .24, .18, .77, .82, .06):
+        if x < .33: return RUECKEN
+        if .58 <= x <= .68 and y < .47 - max(0, .05 - abs(x - .63)): return BAND
+        for t, r in ((.56, .69), (.64, .69), (.72, .58)):
+            if rund(x, y, .41, t - .014, r, t + .014, .014): return LINE
         return PAPER
-    return BG
+    return tuple(round(a + (b - a) * y) for a, b in zip(BG_OBEN, BG_UNTEN))
 
 def smooth(px, py, size):
-    s = [pixel((px + a) / size, (py + b) / size) for a in (.25, .75) for b in (.25, .75)]
-    return [sum(c) // 4 for c in zip(*s)]
+    s = [pixel((px + a / 8) / size, (py + b / 8) / size) for a in (1, 3, 5, 7) for b in (1, 3, 5, 7)]
+    return [sum(c) // 16 for c in zip(*s)]
 
 def write(size):
     raw = b"".join(b"\0" + bytes(v for px in range(size) for v in smooth(px, py, size)) for py in range(size))
