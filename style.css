@@ -139,3 +139,12 @@ h2 { font: 700 1rem system-ui, -apple-system, sans-serif; color: var(--fg); marg
 #app label + input, #app label + textarea { margin-top: 0; }
 .chips + label { margin-top: 20px; }
 label { font-size: 1rem; font-weight: 700; color: var(--fg); }
+
+/* Jahr in Farben */
+.jahr summary{cursor:pointer;font-weight:600}
+.jahr .monat{display:grid;grid-template-columns:14px repeat(31,1fr);gap:2px;margin-top:3px;align-items:center}
+.jahr .monat span{font-size:11px;opacity:.7}
+.jahr .monat i{aspect-ratio:1;border-radius:2px;background:rgba(127,127,160,.18)}
+.jahr .legende{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;font-size:13px}
+.jahr .legende i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+@media print{.jahr{display:none}}

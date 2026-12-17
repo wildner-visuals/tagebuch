@@ -111,10 +111,29 @@
         <span>${esc(new Date(e.date + 'T12:00:00').getFullYear())}</span> <b>${e.title ? esc(e.title) : '<span class="muted">(ohne Titel)</span>'}</b></button>`).join('')}</div>`;
   };
 
+  // Jahr in Farben: eine Zeile je Monat, ein Kästchen je Tag, eingefärbt nach Stimmung
+  const FARBE_STIMMUNG = { '😊': '#6fd6a0', '😌': '#7fb2ff', '😐': '#b9b3c9', '😔': '#5560b8', '😤': '#c470cf', '😴': '#8a7fb8' };
+  const jahrHtml = () => {
+    const jahr = L.today().slice(0, 4);
+    const tage = new Map(data.entries.filter((e) => e.mood && e.date.startsWith(jahr)).map((e) => [e.date, e.mood]));
+    if (!tage.size || search) return '';
+    const zeilen = Array.from({ length: 12 }, (_, m) => {
+      const anzahl = new Date(Number(jahr), m + 1, 0).getDate();
+      const kaestchen = Array.from({ length: anzahl }, (_, t) => {
+        const farbe = FARBE_STIMMUNG[tage.get(`${jahr}-${String(m + 1).padStart(2, '0')}-${String(t + 1).padStart(2, '0')}`)];
+        return `<i${farbe ? ` style="background:${farbe}"` : ''}></i>`;
+      }).join('');
+      return `<div class="monat"><span>${new Date(Number(jahr), m, 1).toLocaleDateString('de-DE', { month: 'narrow' })}</span>${kaestchen}</div>`;
+    }).join('');
+    const legende = L.MOODS.map(([em, lab]) => `<span><i style="background:${FARBE_STIMMUNG[em]}"></i>${lab}</span>`).join('');
+    return `<details class="card jahr"><summary>Dein ${jahr} in Farben</summary><div aria-hidden="true">${zeilen}</div><p class="legende">${legende}</p></details>`;
+  };
+
   const pageList = () => `
     <h1>Tagebuch</h1>
     <p class="sub">${[anzahlText(data.entries.length) || 'Dein Tagebuch ist noch leer', schreibSerie() > 1 ? `${schreibSerie()} Tage in Folge geschrieben` : ''].filter(Boolean).join(' · ')}</p>
     ${rueckblickHtml()}
+    ${jahrHtml()}
     ${search || data.entries.some((e) => e.date === L.today()) ? '' : `<button type="button" class="card frage" data-act="frageStart"><small>Frage des Tages</small><b>${esc(L.frageFuer(L.today()))}</b><span>Antworten</span></button>`}
     ${data.entries.length ? `<div class="suche"><input type="search" id="suche" placeholder="Einträge durchsuchen" value="${esc(search)}" aria-label="Einträge durchsuchen"><button type="button" class="btn ghost" data-act="tab" data-to="print" aria-label="Zusammenfassung drucken">Drucken</button></div>` : ''}
     <div class="liste" id="liste">${listeHtml()}</div>`;

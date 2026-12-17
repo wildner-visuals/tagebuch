@@ -1,9 +1,10 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-17-optik-2';
+  const NEWS_ID = '2026-12-18-jahr';
   const TITLE = 'Neu im Tagebuch';
   const NEWS = [
+    ['Jahr in Farben', 'Unter deinen Einträgen kannst du aufklappen, wie dein Jahr gestimmt war: ein Kästchen je Tag.'],
     ['Ruhigeres Dunkel:', 'Flieder und Pflaume statt Rosa, dazu ein neues App-Symbol.'],
     ['Liste auf einen Blick:', 'Der Tag steht groß neben jedem Eintrag. Drucken findest du jetzt neben der Suche.'],
   ];
