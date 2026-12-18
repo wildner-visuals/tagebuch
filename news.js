@@ -1,9 +1,11 @@
 /* Neuigkeiten-Fenster nach einem Update. Bei jeder spürbaren Änderung NEWS_ID und NEWS ersetzen. */
 (() => {
   'use strict';
-  const NEWS_ID = '2026-12-18-jahr';
+  const NEWS_ID = '2026-12-18-stimmung';
   const TITLE = 'Neu im Tagebuch';
   const NEWS = [
+    ['Stimmung filtern:', 'Über der Liste kannst du nach einer Stimmung filtern, zum Beispiel nur die fröhlichen Tage.'],
+    ['Diese Woche:', 'Auf der Startseite siehst du die Stimmung der letzten 7 Tage auf einen Blick.'],
     ['Jahr in Farben', 'Unter deinen Einträgen kannst du aufklappen, wie dein Jahr gestimmt war: ein Kästchen je Tag.'],
     ['Ruhigeres Dunkel:', 'Flieder und Pflaume statt Rosa, dazu ein neues App-Symbol.'],
     ['Liste auf einen Blick:', 'Der Tag steht groß neben jedem Eintrag. Drucken findest du jetzt neben der Suche.'],

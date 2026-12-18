@@ -41,6 +41,7 @@
   /* ---------- Zustand ---------- */
   let view = { page: 'list' };   // list | detail | write | settings | print
   let search = '';
+  let stimmungFilter = ''; // Filter nach Stimmung (Emoji), leer = alle
   let form = null;               // Formular beim Schreiben oder Bearbeiten
   const blank = () => ({ id: null, date: L.today(), title: '', text: '', mood: '', frage: 0 });
 
@@ -73,8 +74,8 @@
     if (!data.entries.length) {
       return '<div class="card leer"><div class="leer-bild" aria-hidden="true">✍️</div><strong>Noch keine Einträge</strong><span>Tippe unten auf „Schreiben“, dann geht’s los.</span><button type="button" class="btn fit" data-act="tab" data-to="write">Ersten Eintrag schreiben</button></div>';
     }
-    const items = L.filterEntries(data.entries, { q: search });
-    if (!items.length) return `<p class="leer">Keine Treffer für „${esc(search)}“.</p>`;
+    const items = L.filterEntries(data.entries, { q: search, mood: stimmungFilter });
+    if (!items.length) return `<p class="leer">Keine Treffer${search ? ` für „${esc(search)}“` : ''}.</p>`;
     return items.map((e, n) => `
       <button type="button" class="card eintrag" style="--i:${Math.min(n, 10)}" data-act="zeige" data-id="${esc(e.id)}">
         <span class="tagblock" aria-hidden="true">${tagBlock(e.date)}</span>
@@ -132,9 +133,11 @@
   const pageList = () => `
     <h1>Tagebuch</h1>
     <p class="sub">${[anzahlText(data.entries.length) || 'Dein Tagebuch ist noch leer', schreibSerie() > 1 ? `${schreibSerie()} Tage in Folge geschrieben` : ''].filter(Boolean).join(' · ')}</p>
+    ${wocheStimmungHtml()}
     ${rueckblickHtml()}
     ${jahrHtml()}
     ${search || data.entries.some((e) => e.date === L.today()) ? '' : `<button type="button" class="card frage" data-act="frageStart"><small>Frage des Tages</small><b>${esc(L.frageFuer(L.today()))}</b><span>Antworten</span></button>`}
+    ${data.entries.length ? `<div class="stimm-filter" role="group" aria-label="Nach Stimmung filtern">${L.MOODS.map(([em, lab]) => `<button type="button" class="chip${stimmungFilter === em ? ' an' : ''}" data-act="stimm" data-mood="${em}" aria-pressed="${stimmungFilter === em}" aria-label="${esc(lab)}">${em}</button>`).join('')}</div>` : ''}
     ${data.entries.length ? `<div class="suche"><input type="search" id="suche" placeholder="Einträge durchsuchen" value="${esc(search)}" aria-label="Einträge durchsuchen"><button type="button" class="btn ghost" data-act="tab" data-to="print" aria-label="Zusammenfassung drucken">Drucken</button></div>` : ''}
     <div class="liste" id="liste">${listeHtml()}</div>`;
 
@@ -232,6 +235,19 @@
     </div>
     <div id="druckBereich">${druckHtml()}</div>`;
 
+  // Die letzten 7 Tage als Stimmungsleiste: Emoji je Tag, · wenn nichts geschrieben wurde
+  function wocheStimmungHtml() {
+    if (!data.entries.length) return '';
+    const heute = L.today();
+    const tage = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(heute + 'T12:00:00'); d.setDate(d.getDate() - i);
+      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const e = data.entries.find((x) => x.date === k);
+      tage.push(`<span class="wt" title="${esc(datumKopf(k))}">${e && e.mood ? esc(e.mood) : '·'}</span>`);
+    }
+    return `<div class="card wochen-stimmung" aria-label="Stimmung der letzten 7 Tage">${tage.join('')}</div>`;
+  }
   const pages = { list: pageList, detail: pageDetail, write: pageWrite, settings: pageSettings, print: pagePrint };
 
   // Die untere Leiste bleibt stehen und wird nur in ihren Markierungen aktualisiert
@@ -332,6 +348,7 @@
         form = null;
         return go(to);
       }
+      case 'stimm': stimmungFilter = stimmungFilter === t.dataset.mood ? '' : t.dataset.mood; render(); break;
       case 'zeige':
         return go('detail', { id });
       case 'bearbeiten': {

@@ -51,9 +51,10 @@
   const sortEntries = (list) =>
     [...list].sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
 
-  const filterEntries = (list, { from = '', to = '', q = '' } = {}) => {
+  const filterEntries = (list, { from = '', to = '', q = '', mood = '' } = {}) => {
     const needle = q.trim().toLowerCase();
     return sortEntries(list).filter((e) =>
+      (!mood || e.mood === mood) &&
       (!from || e.date >= from) &&
       (!to || e.date <= to) &&
       (!needle || (e.title + ' ' + e.text).toLowerCase().includes(needle)));
