@@ -31,3 +31,6 @@ Stand: 28.11.2026
 
 ## Änderungsprotokoll
 - 2026-11-28: Version 1 erstellt (Logik mit 21 Prüfungen, Oberfläche, Druckansicht, Einstellungen).
+
+## 21.12.2026 Feinschliff-Durchgang
+- Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
