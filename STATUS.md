@@ -1,5 +1,10 @@
 # Tagebuch – Status
 
+## 22. Dezember 2026 (tagebuch-v15): Tiefe Prüfung
+- Behoben: Beim Bearbeiten gingen Änderungen ohne Rückfrage verloren, wenn man den Reiter wechselte; „Alle löschen“ ließ den Entwurf liegen; kaputte Einträge konnten die App stoppen; Foto im neuen Eintrag ging beim Reiterwechsel verloren. Warum: echte Fehler beim Durchlesen.
+- Ergänzt: Älter/Neuer beim Lesen, Hinweis auf angefangenen Eintrag (mit „Auf heute setzen“ im Formular), Sicherungs-Erinnerung nach 30 Tagen (neues Feld `settings.gesichert`).
+- Offen: Test am iPhone.
+
 ## 18. Dezember 2026 (tagebuch-v10)
 - Aufklappbares Stimmungsjahr in Farben. Warum: „An diesem Tag“ gab es schon, deshalb Jahresübersicht.
 - Offen: nicht auf dem echten iPhone getestet.
