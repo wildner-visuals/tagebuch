@@ -1,3 +1,7 @@
+## 24.12.2026 nachts: Fehlerbehebung (tagebuch-v18)
+- Angefangener Eintrag bleibt beim Bearbeiten eines anderen erhalten, Datum nach Mitternacht stimmt, Stimmung der Woche, Meldungen beim Laden einer Sicherung. Warum: Texte und Fotos gingen verloren.
+- Geprüft am Mac mit erfundenen Daten. Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 22.12.2026 abends: Lebender Hintergrund
 - Neu: `szene.js` (gemeinsamer Baustein aus `_gemeinsam`), Motiv: Tinte und Feder. Warum: Julius wollte alle Apps und Websites schöner, mit Animation im Hintergrund; jede soll ein eigenes, passendes Motiv haben.
 - 30 Bilder pro Sekunde, Pause beim Scrollen und im Hintergrund, Standbild bei „Bewegung reduzieren“. Warum: Akku und Lesbarkeit.
