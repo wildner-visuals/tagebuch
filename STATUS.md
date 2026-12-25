@@ -1,3 +1,7 @@
+## 25.12.2026: Optik-Prüfrunde (tagebuch-v19)
+- Offene Fenster liegen jetzt über den Knöpfen „Support“ und „Code/Account“. Warum: die Knöpfe lagen oben auf dem geöffneten Formular.
+- Geprüft am Mac in Handybreite ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
+
 ## 24.12.2026 nachts: Fehlerbehebung (tagebuch-v18)
 - Angefangener Eintrag bleibt beim Bearbeiten eines anderen erhalten, Datum nach Mitternacht stimmt, Stimmung der Woche, Meldungen beim Laden einer Sicherung. Warum: Texte und Fotos gingen verloren.
 - Geprüft am Mac mit erfundenen Daten. Nicht geprüft: iPhone, angemeldet mit echten Daten.
