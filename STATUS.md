@@ -18,6 +18,15 @@
 
 # Tagebuch – Status
 
+## 29.12.2026: Eigene Accounts (tagebuch-v24)
+- Die App fragt jetzt nach einem Account (`gruppe.js`, Konto-Modus). Warum: Julius will bei allen Apps eigene Accounts; die App bleibt online.
+- Text liegt im Account in der Cloud (Supabase), Fotos nur auf dem Gerät. Kein Eintrag im Cockpit „Heute“. Keine Datenbankänderung.
+- Eigene Teile in `gruppe.js` (mit „Tagebuch:“ markiert, beim Neuverteilen erhalten): Anmelden auf einem Gerät mit Einträgen führt nach Rückfrage zusammen statt zu ersetzen; Netzfehler beim ersten Account verliert nichts.
+- Angefangener Eintrag je Account getrennt; „Alle löschen“ entfernt nur die Fotos dieses Accounts. Warum: Der nächste Account auf demselben Gerät darf nichts sehen oder löschen.
+- Geprüft am Mac (Chrome headless, Handybreite, Datenbank nachgebaut, 18 Prüfungen). Nicht geprüft: iPhone, echte Datenbank.
+- Offen: `CLAUDE.md` dieser App sagt noch „Keine Konten, keine Cloud“. Soll der Satz angepasst werden?
+- Grenze: Mehrere Accounts auf einem Gerät stehen mit Code in der Account-Liste, bis man sich abmeldet. Bei geteiltem Handy zuerst abmelden.
+
 ## 22. Dezember 2026 (tagebuch-v15): Tiefe Prüfung
 - Behoben: Beim Bearbeiten gingen Änderungen ohne Rückfrage verloren, wenn man den Reiter wechselte; „Alle löschen“ ließ den Entwurf liegen; kaputte Einträge konnten die App stoppen; Foto im neuen Eintrag ging beim Reiterwechsel verloren. Warum: echte Fehler beim Durchlesen.
 - Ergänzt: Älter/Neuer beim Lesen, Hinweis auf angefangenen Eintrag (mit „Auf heute setzen“ im Formular), Sicherungs-Erinnerung nach 30 Tagen (neues Feld `settings.gesichert`).
