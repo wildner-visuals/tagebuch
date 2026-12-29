@@ -1,3 +1,8 @@
+## 29.12.2026: Design-Runde (tagebuch-v21)
+- „Deine Woche“ mit Wochentagen und „x von 7 Tagen“ statt sieben Zeichen ohne Beschriftung. Warum: Vorher war nicht erkennbar, was die Punkte bedeuten.
+- Abschluss „Festgehalten“ mit Serie nach einem neuen Eintrag, Häkchen im Speichern-Knopf (`feinschliff.js`). Gespeichert wird sofort.
+- Geprüft am Mac in Handybreite mit erfundenen Einträgen. Nicht geprüft: iPhone.
+
 ## 25.12.2026: Optik-Prüfrunde (tagebuch-v19)
 - Offene Fenster liegen jetzt über den Knöpfen „Support“ und „Code/Account“. Warum: die Knöpfe lagen oben auf dem geöffneten Formular.
 - Geprüft am Mac in Handybreite ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
